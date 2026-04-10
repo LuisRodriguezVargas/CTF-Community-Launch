@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CTF Community Launch -- Saturday Build</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B0F0E;--surface:#131918;--surface2:#1A2220;
+  --border:rgba(255,255,255,0.07);--border-hover:rgba(255,255,255,0.14);
+  --text:#EAF2EF;--text-muted:rgba(234,242,239,0.45);--text-dim:rgba(234,242,239,0.25);
+  --green:#2ECC8E;--green-dim:rgba(46,204,142,0.12);
+  --purple:#8B6FE8;--purple-dim:rgba(139,111,232,0.12);
+  --amber:#E8A23A;--amber-dim:rgba(232,162,58,0.12);
+  --blue:#4B9EE8;--blue-dim:rgba(75,158,232,0.12);
+  --font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --radius:10px;--radius-sm:6px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.glow{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:0.15}
+.glow-1{background:var(--green);top:-200px;right:-100px}
+.glow-2{background:var(--purple);bottom:-200px;left:-100px}
+.container{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:48px 24px 80px}
+.sync-bar{display:flex;align-items:center;gap:8px;margin-bottom:28px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim);flex-shrink:0;transition:background 0.3s}
+.sync-dot.live{background:var(--green);animation:pulse 2s ease-in-out infinite}
+.sync-dot.error{background:#E8634B}
+.sync-label{font-size:11px;color:var(--text-dim);letter-spacing:0.04em}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:var(--green-dim);color:var(--green);border:1px solid rgba(46,204,142,0.2);margin-bottom:16px}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+h1{font-family:var(--font-display);font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.1;letter-spacing:-0.02em;margin-bottom:12px}
+h1 span{color:var(--green)}
+.header-sub{font-size:15px;color:var(--text-muted);max-width:520px;font-weight:300}
+.header{margin-bottom:40px}
+.name-row{display:flex;align-items:center;gap:10px;margin-bottom:28px;flex-wrap:wrap}
+.name-label{font-size:12px;color:var(--text-muted)}
+.name-input{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font-body);font-size:13px;padding:6px 12px;outline:none;transition:border-color 0.2s;width:180px}
+.name-input:focus{border-color:rgba(46,204,142,0.3)}
+.name-input::placeholder{color:var(--text-dim)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:40px}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.metric-num{font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1;margin-bottom:4px}
+.metric-num.green{color:var(--green)}.metric-num.purple{color:var(--purple)}
+.metric-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em}
+.progress-section{margin-bottom:40px}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.progress-label{font-size:12px;color:var(--text-muted)}
+.progress-pct{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--green)}
+.progress-track{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green),#5EE8B0);border-radius:2px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);width:0%}
+.section{margin-bottom:40px}
+.section-title{font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.segments{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.segment{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative;overflow:hidden;transition:all 0.2s}
+.segment:hover{border-color:var(--border-hover);transform:translateY(-1px)}
+.segment::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px}
+.segment.blue::before{background:var(--blue)}.segment.purple::before{background:var(--purple)}
+.segment.green::before{background:var(--green)}.segment.amber::before{background:var(--amber)}
+.segment-name{font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em}
+.segment-val{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
+.segment.blue .segment-val{color:var(--blue)}.segment.purple .segment-val{color:var(--purple)}
+.segment.green .segment-val{color:var(--green)}.segment.amber .segment-val{color:var(--amber)}
+.segment-detail{font-size:11px;color:var(--text-dim)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{font-family:var(--font-body);font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.15s}
+.filter-btn:hover{border-color:var(--border-hover);color:var(--text)}
+.filter-btn.active{background:var(--green-dim);border-color:rgba(46,204,142,0.3);color:var(--green)}
+.filter-btn[data-phase="skool"].active{background:var(--purple-dim);border-color:rgba(139,111,232,0.3);color:var(--purple)}
+.filter-btn[data-phase="audience"].active{background:var(--blue-dim);border-color:rgba(75,158,232,0.3);color:var(--blue)}
+.filter-btn[data-phase="infra"].active{background:var(--amber-dim);border-color:rgba(232,162,58,0.3);color:var(--amber)}
+.task-list{display:flex;flex-direction:column;gap:6px}
+.task-item{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all 0.2s;user-select:none}
+.task-item:hover{border-color:var(--border-hover);background:var(--surface2)}
+.task-item.done{opacity:0.45}
+.task-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-hover);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.task-item.done .task-check{background:var(--green);border-color:var(--green)}
+.check-svg{display:none}.task-item.done .check-svg{display:block}
+.task-body{flex:1}
+.task-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.task-title{font-size:14px;font-weight:500;line-height:1.4}
+.task-item.done .task-title{text-decoration:line-through;color:var(--text-muted)}
+.task-tag{font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;flex-shrink:0}
+.tag-skool{background:var(--purple-dim);color:var(--purple)}
+.tag-audience{background:var(--blue-dim);color:var(--blue)}
+.tag-partner{background:var(--green-dim);color:var(--green)}
+.tag-infra{background:var(--amber-dim);color:var(--amber)}
+.task-meta{font-size:12px;color:var(--text-muted);margin-top:4px;font-weight:300}
+.task-who{font-size:10px;color:var(--text-dim);margin-top:3px;font-style:italic}
+.notes-section{margin-top:40px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.notes-title{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px}
+.notes-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font-body);font-size:13px;font-weight:300;padding:12px 14px;resize:vertical;min-height:80px;outline:none;transition:border-color 0.2s;line-height:1.6}
+.notes-input::placeholder{color:var(--text-dim)}
+.notes-input:focus{border-color:rgba(46,204,142,0.3)}
+.notes-save{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.notes-save:hover{border-color:rgba(46,204,142,0.3);color:var(--green)}
+.notes-saved{font-size:11px;color:var(--green);margin-left:10px;opacity:0;transition:opacity 0.3s}
+.notes-saved.show{opacity:1}
+.footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-brand{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim)}
+.footer-brand span{color:var(--green)}
+.footer-date{font-size:11px;color:var(--text-dim)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.header{animation:fadeUp 0.5s ease both}
+.metrics{animation:fadeUp 0.5s 0.1s ease both}
+@media(max-width:600px){.container{padding:32px 16px 60px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="container">
+  <div class="sync-bar">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span class="sync-label" id="sync-label">Connecting to Firebase...</span>
+  </div>
+  <div class="header">
+    <div class="badge"><div class="badge-dot"></div> Claude Partner Network - Cleared</div>
+    <h1>CTF Community<br><span>Launch Day</span></h1>
+    <p class="header-sub">Canadian Tech Forge x Skool x 500+ audience migration. Saturday build session.</p>
+  </div>
+  <div class="name-row">
+    <span class="name-label">Your name:</span>
+    <input class="name-input" id="user-name" type="text" placeholder="e.g. Luis" maxlength="30"/>
+    <span style="font-size:11px;color:var(--text-dim)">shown when you check tasks</span>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-num">500+</div><div class="metric-label">Total audience</div></div>
+    <div class="metric"><div class="metric-num green" id="done-num">0</div><div class="metric-label">Tasks done</div></div>
+    <div class="metric"><div class="metric-num purple" id="pct-num">0%</div><div class="metric-label">Progress</div></div>
+    <div class="metric"><div class="metric-num">1</div><div class="metric-label">Skool space</div></div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label" id="prog-label">0 of 12 tasks complete</span>
+      <span class="progress-pct" id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Audience segments</div>
+    <div class="segments">
+      <div class="segment blue"><div class="segment-name">Marketplaces</div><div class="segment-val">500+</div><div class="segment-detail">Multiple platforms</div></div>
+      <div class="segment purple"><div class="segment-name">HispanoTech</div><div class="segment-val">LATAM</div><div class="segment-detail">Community members</div></div>
+      <div class="segment green"><div class="segment-name">Google Dev Groups</div><div class="segment-val">GDG</div><div class="segment-detail">Toronto + Hamilton</div></div>
+      <div class="segment amber"><div class="segment-name">CTF Events</div><div class="segment-val">217+</div><div class="segment-detail">Existing members</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Saturday task list</div>
+    <div class="filters">
+      <button class="filter-btn active" data-phase="all" onclick="setFilter('all',this)">All tasks</button>
+      <button class="filter-btn" data-phase="skool" onclick="setFilter('skool',this)">Skool setup</button>
+      <button class="filter-btn" data-phase="audience" onclick="setFilter('audience',this)">Audience</button>
+      <button class="filter-btn" data-phase="partner" onclick="setFilter('partner',this)">Partner</button>
+      <button class="filter-btn" data-phase="infra" onclick="setFilter('infra',this)">Infrastructure</button>
+    </div>
+    <div class="task-list" id="task-list"></div>
+  </div>
+  <div class="notes-section">
+    <div class="notes-title">Saturday notes <span style="font-size:10px;font-weight:400;color:var(--text-dim);margin-left:6px">synced for everyone</span></div>
+    <textarea class="notes-input" id="notes-input" placeholder="Drop decisions, blockers, wins, or links here..."></textarea>
+    <div style="display:flex;align-items:center">
+      <button class="notes-save" onclick="saveNotes()">Save notes</button>
+      <span class="notes-saved" id="notes-saved">Saved!</span>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-brand">Canadian Tech <span>Forge</span></div>
+    <div class="footer-date">Build session - Saturday, April 12 2026</div>
+  </div>
+</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{getFirestore,doc,setDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyCnge_-safttvdR9X8cWsyUjpBrVmNxZY",authDomain:"ctf-community-launch.firebaseapp.com",projectId:"ctf-community-launch",storageBucket:"ctf-community-launch.firebasestorage.app",messagingSenderId:"299495782448",appId:"1:299495782448:web:0c1f26b0d2cbf62cf6d5f5"};
+const db=getFirestore(initializeApp(cfg));
+const TASKS=[
+  {id:1,title:"Create Skool community space for CTF",meta:"Name, description, category - AI / Business",tag:"skool",phase:"skool"},
+  {id:2,title:"Set up Skool classroom with first free module",meta:"Intro to AI for SMBs - repurpose existing CTF event content",tag:"skool",phase:"skool"},
+  {id:3,title:"Design onboarding post and welcome flow",meta:"Pin a welcome post with CTF story and Claude Partner news",tag:"skool",phase:"skool"},
+  {id:4,title:"Define community tiers and access levels",meta:"Free / Member / Partner - map to Skool access levels",tag:"skool",phase:"skool"},
+  {id:5,title:"Export and clean marketplace contact list",meta:"500+ contacts - dedupe, add source tag, export CSV",tag:"audience",phase:"audience"},
+  {id:6,title:"Draft invite message for marketplace audience",meta:"Spanish and English versions - warm, personal, short",tag:"audience",phase:"audience"},
+  {id:7,title:"Reach out to HispanoTech community lead",meta:"Coordinate co-promotion or cross-post to their list",tag:"audience",phase:"audience"},
+  {id:8,title:"Draft GDG announcement post",meta:"Frame around Claude Partner Network milestone",tag:"audience",phase:"audience"},
+  {id:9,title:"Identify your 10 for Claude Partner training",meta:"Delivery leads, architects, client-facing people first",tag:"partner",phase:"partner"},
+  {id:10,title:"Draft active Anthropic engagements list",meta:"Current customer work, co-sells, AI implementations",tag:"partner",phase:"partner"},
+  {id:11,title:"Create Skool link for LinkedIn and CTF site",meta:"Add UTM params to track which channel converts best",tag:"infra",phase:"infra"},
+  {id:12,title:"Set up a content calendar for week 1",meta:"3 posts minimum - welcome, value post, ask or poll",tag:"infra",phase:"infra"},
+];
+const TC={skool:"tag-skool",audience:"tag-audience",partner:"tag-partner",infra:"tag-infra"};
+const TL={skool:"Skool",audience:"Audience",partner:"Partner",infra:"Infrastructure"};
+let state={},phase="all";
+const setSyncStatus=s=>{
+  document.getElementById("sync-dot").className="sync-dot "+s;
+  document.getElementById("sync-label").textContent=s==="live"?"Live - changes sync instantly for all teammates":s==="error"?"Connection error - check your internet":"Connecting to Firebase...";
+};
+const render=()=>{
+  const f=phase==="all"?TASKS:TASKS.filter(t=>t.phase===phase);
+  document.getElementById("task-list").innerHTML=f.map(t=>{
+    const ts=state[t.id]||{};const done=!!ts.done;const who=ts.who||"";
+    return`<div class="task-item${done?" done":""}" onclick="window._toggle(${t.id})"><div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 3.5L3.8 6.5L9 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="task-body"><div class="task-top"><div class="task-title">${t.title}</div><div class="task-tag ${TC[t.tag]}">${TL[t.tag]}</div></div><div class="task-meta">${t.meta}</div>${done&&who?'<div class="task-who">Completed by '+who+'</div>':""}</div></div>`;
+  }).join("");
+  const n=Object.values(state).filter(v=>v.done).length;
+  const pct=Math.round(n/TASKS.length*100);
+  document.getElementById("done-num").textContent=n;
+  document.getElementById("pct-num").textContent=pct+"%";
+  document.getElementById("prog-fill").style.width=pct+"%";
+  document.getElementById("prog-label").textContent=n+" of "+TASKS.length+" tasks complete";
+  document.getElementById("prog-pct").textContent=pct+"%";
+};
+window._toggle=async id=>{
+  const cur=state[id]||{};const newDone=!cur.done;
+  const name=document.getElementById("user-name").value.trim()||"Someone";
+  const u=Object.assign({},state);
+  u[id]={done:newDone,who:newDone?name:"",at:Date.now()};
+  await setDoc(doc(db,"sprint","tasks"),u);
+};
+window.setFilter=(p,el)=>{phase=p;document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));el.classList.add("active");render();};
+window.saveNotes=async()=>{
+  await setDoc(doc(db,"sprint","notes"),{content:document.getElementById("notes-input").value,updatedAt:Date.now()});
+  const el=document.getElementById("notes-saved");el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000);
+};
+onSnapshot(doc(db,"sprint","tasks"),snap=>{setSyncStatus("live");state=snap.exists()?snap.data():{};render();},()=>setSyncStatus("error"));
+onSnapshot(doc(db,"sprint","notes"),snap=>{if(snap.exists()){const el=document.getElementById("notes-input");if(document.activeElement!==el)el.value=snap.data().content||"";}});
+const sn=localStorage.getItem("ctf_user_name");if(sn)document.getElementById("user-name").value=sn;
+document.getElementById("user-name").addEventListener("input",e=>localStorage.setItem("ctf_user_name",e.target.value));
+render();
+</script>
+</body>
+</html>
